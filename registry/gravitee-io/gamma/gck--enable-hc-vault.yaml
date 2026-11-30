@@ -1,0 +1,57 @@
+description: "Deploy HashiCorp Vault and declare it as the gateway's API secret provider (licensed feature, needs the license file)"
+from:
+  - hashicorp/vault/standalone
+components:
+  # Secret providers are licensed: fail before creating the cluster when the
+  # license file is missing, instead of deploying a gateway that ignores them.
+  - name: license
+    k8s:
+      secrets:
+        - name: gravitee-license
+          fromFile: "{{ .licenseFile }}"
+          onMissing: fail
+  - name: gamma
+    requires:
+      - component: vault
+        conditions:
+          ready: true
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: vault
+        timeout: 5m
+    helm:
+      values:
+        gateway:
+          api:
+            secrets:
+              providers:
+                # /vault/<mount>/<path>:<key> reads a KV v2 engine, such as
+                # the dev server's secret/ mount.
+                - id: vault
+                  plugin: vault
+                  configuration:
+                    enabled: true
+                    host: vault.default.svc.cluster.local
+                    port: 8200
+                    ssl:
+                      enabled: false
+                    auth:
+                      method: token
+                      config:
+                        token: root
+                # /onepassword/op/vaults/<vault>/items/<item>:<field> reads the
+                # 1Password engine mounted by --enable-onepassword. It is not
+                # a KV v2 engine, so this provider reads paths as they are.
+                - id: onepassword
+                  plugin: vault
+                  configuration:
+                    enabled: true
+                    host: vault.default.svc.cluster.local
+                    port: 8200
+                    kvEngine: V1
+                    ssl:
+                      enabled: false
+                    auth:
+                      method: token
+                      config:
+                        token: root
