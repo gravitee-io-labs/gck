@@ -465,7 +465,7 @@ func setupDNSRecords(ctx context.Context, cfg *config.Config) error {
 	return nil
 }
 
-func ensureCPKController(_ *config.Config, gatewayEnabled bool) error {
+func ensureCPKController(cfg *config.Config, gatewayEnabled bool) error {
 	pidDir := filepath.Join(gckHome, "pids")
 	pidPath := filepath.Join(pidDir, "cpk.pid")
 
@@ -487,6 +487,18 @@ func ensureCPKController(_ *config.Config, gatewayEnabled bool) error {
 		}
 	} else {
 		killProcess(pidPath)
+	}
+
+	// The controller just killed was the xDS server of every Gateway
+	// container it created. The new one would adopt them as they are and
+	// never configure them, so remove them and let it recreate each one.
+	if err := cloudprovider.CleanupGateways(); err != nil {
+		logger.Warn("failed to remove Gateway containers of the previous controller: %v", err)
+	}
+	// The cluster was created moments ago, so any proxy container already
+	// labelled with its name belongs to an earlier cluster of the same name.
+	if err := cloudprovider.CleanupLBs(cfg.Kind.Name); err != nil {
+		logger.Warn("failed to remove leftover proxy containers for cluster %q: %v", cfg.Kind.Name, err)
 	}
 
 	if err := os.MkdirAll(pidDir, 0o755); err != nil {
