@@ -10,3 +10,8 @@ Root token   root
   export VAULT_ADDR=http://localhost:30820
   export VAULT_TOKEN=root
   vault status
+{{ if hasFlag "enable-onepassword" }}
+1Password secrets engine mounted at op/:
+
+  vault list op/vaults
+{{ end -}}

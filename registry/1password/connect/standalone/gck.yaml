@@ -1,0 +1,82 @@
+vars:
+  clusterName:
+    default: "onepassword-connect"
+    description: "Name of the Kind cluster"
+  imagePrefix:
+    default: "1password"
+    description: "Image repository prefix for the Connect API and Connect Sync images"
+  imageTag:
+    default: "1.8.4"
+    description: "Docker image tag for the Connect API and Connect Sync images"
+  helmVersion:
+    default: ""
+    description: "Helm chart version constraint"
+  credentialsFile:
+    default: '{{ env "HOME" }}/opt/1password/1password-credentials.json'
+    description: "1password-credentials.json file of the Connect server, downloaded when the server was created in 1Password"
+images:
+  preload:
+    refs:
+      - "{{ .imagePrefix }}/connect-api:{{ .imageTag }}"
+      - "{{ .imagePrefix }}/connect-sync:{{ .imageTag }}"
+kind:
+  name: "{{ .clusterName }}"
+  nodes:
+    - role: control-plane
+      extraPortMappings:
+        - containerPort: 30808
+          hostPort: 30808
+helm:
+  repos:
+    - name: 1password
+      url: https://1password.github.io/connect-helm-charts
+components:
+  # Connect cannot start without the credentials file: fail before creating
+  # the cluster when it is missing.
+  - name: onepassword-credentials
+    type: k8s
+    k8s:
+      secrets:
+        - name: op-credentials
+          onMissing: fail
+          entries:
+            - key: 1password-credentials.json
+              fromFile: "{{ .credentialsFile }}"
+  - name: onepassword-connect
+    type: helm
+    conditions:
+      ready: true
+    selector:
+      matchLabels:
+        app: onepassword-connect
+    helm:
+      chart: 1password/connect
+      version: "{{ .helmVersion }}"
+      values:
+        connect:
+          version: "{{ .imageTag }}"
+          credentialsName: op-credentials
+          credentialsKey: 1password-credentials.json
+          api:
+            imageRepository: "{{ .imagePrefix }}/connect-api"
+          sync:
+            imageRepository: "{{ .imagePrefix }}/connect-sync"
+        operator:
+          create: false
+  - name: onepassword-connect-nodeport
+    type: k8s
+    k8s:
+      manifests:
+        - apiVersion: v1
+          kind: Service
+          metadata:
+            name: onepassword-connect-nodeport
+          spec:
+            type: NodePort
+            selector:
+              app: onepassword-connect
+            ports:
+              - name: connect-api
+                port: 8080
+                targetPort: 8080
+                nodePort: 30808
