@@ -91,18 +91,23 @@ func runDown(_ *cobra.Command, args []string) error {
 		klog.Warningf("failed to restore CoreDNS config: %v", err)
 	}
 
-	if err := logger.WithSpinner("Cleaning up load balancer containers", func() error {
-		return cloudprovider.CleanupLBs(target.Name)
-	}); err != nil {
-		return err
-	}
-
+	// Cluster first, proxy containers second. The cloud provider controller
+	// keeps running until the end of this command (and beyond, if other
+	// clusters still use it): while the cluster's API server answers, it
+	// recreates any Gateway container removed from under it, and that
+	// container outlives the cluster bound to a controller about to be killed.
 	if err := logger.WithSpinner(
 		fmt.Sprintf("Deleting cluster %q", target.Name),
 		func() error {
 			return kind.Delete(target.Name)
 		},
 	); err != nil {
+		return err
+	}
+
+	if err := logger.WithSpinner("Cleaning up load balancer containers", func() error {
+		return cloudprovider.CleanupLBs(target.Name)
+	}); err != nil {
 		return err
 	}
 

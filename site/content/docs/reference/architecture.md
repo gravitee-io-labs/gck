@@ -43,7 +43,7 @@ flowchart TD
 
 **Preload registry** -- A `registry:2` container where gck pushes images pre-pulled on the host. Kind nodes check this registry first, before hitting mirrors or upstream. Data persists in `~/.gck/preload/`.
 
-**Cloud provider controller** -- A host process (`gck cpk serve`) that provides LoadBalancer support on Kind. It creates and manages the LB proxy containers (envoy) inside Docker. When Gateway API is enabled, it also handles the Envoy data-plane.
+**Cloud provider controller** -- A host process (`gck cpk serve`) that provides LoadBalancer support on Kind. It creates and manages the LB proxy containers (envoy) inside Docker. When Gateway API is enabled, it also handles the Envoy data-plane. A single controller serves every cluster, and `gck create` restarts it: since each Gateway proxy receives its routes from the controller that created it, the restart also recreates the Gateway proxies of every running cluster, which briefly interrupts their Gateway traffic.
 
 **LB proxies** -- Docker containers (envoy) created by the cloud provider controller. Each one maps a Kubernetes Service of type LoadBalancer to a routable IP on the host.
 

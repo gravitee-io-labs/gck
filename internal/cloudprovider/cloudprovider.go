@@ -206,13 +206,34 @@ func CleanupLBs(clusterName string) error {
 	if err != nil {
 		return fmt.Errorf("listing LB containers: %w", err)
 	}
+	deleteContainers(names)
+	return nil
+}
+
+// CleanupGateways removes the Gateway proxy containers of every Kind cluster.
+//
+// Call it whenever the controller is (re)started. A Gateway container is bound
+// at creation to the xDS port of the controller process that created it, and
+// CPK reuses any running container of the expected name without checking that
+// binding. Once that process is gone, its containers would accept connections
+// but never receive a route: every request gets an empty reply. Removing them
+// lets the new controller recreate each one against its own xDS server.
+func CleanupGateways() error {
+	names, err := container.ListByLabel(constants.GatewayNameLabelKey)
+	if err != nil {
+		return fmt.Errorf("listing Gateway containers: %w", err)
+	}
+	deleteContainers(names)
+	return nil
+}
+
+func deleteContainers(names []string) {
 	for _, name := range names {
-		klog.V(2).Infof("removing LB container %s", name)
+		klog.V(2).Infof("removing proxy container %s", name)
 		if err := container.Delete(name); err != nil {
-			klog.Warningf("deleting LB container %s (may already be removed): %v", name, err)
+			klog.Warningf("deleting proxy container %s (may already be removed): %v", name, err)
 		}
 	}
-	return nil
 }
 
 // InstallGatewayCRDs installs the Gateway API Custom Resource Definitions into
