@@ -32,3 +32,10 @@ To configure the AM connection from Gamma:
   - Create a service account token in AM Console
   - Head to the platform module of Gamma: http://gamma-console.gravitee.gck.local
   - Use `http://am-api.gravitee.gck.local` as your AM URL
+{{ if hasFlag "enable-hc-vault" }}
+API definitions read Vault secrets with {#secrets.get('/vault/secret/<path>:<key>')}.
+{{ end -}}
+{{ if hasFlag "enable-onepassword" }}
+API definitions read 1Password items with
+{#secrets.get('/onepassword/op/vaults/<vault>/items/<item>:<field>')}.
+{{ end -}}
