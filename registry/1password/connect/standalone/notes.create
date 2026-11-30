@@ -1,0 +1,12 @@
+---
+title: 1Password Connect
+endpoints:
+  - name: Connect API
+    url: http://localhost:30808
+    note: needs a Connect access token
+---
+Authenticate with a Connect access token of this server:
+
+  export OP_CONNECT_HOST=http://localhost:30808
+  export OP_CONNECT_TOKEN=<your access token>
+  curl -H "Authorization: Bearer $OP_CONNECT_TOKEN" $OP_CONNECT_HOST/v1/vaults
