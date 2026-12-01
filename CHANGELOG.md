@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/gravitee-io-labs/gck/compare/v1.5.1...v1.6.0) (2026-12-01)
+
+
+### Features
+
+* let gamma's gateway read secrets from vault and 1password ([cddac29](https://github.com/gravitee-io-labs/gck/commit/cddac29da4aba00e18b9d593f36696187460b92e))
+* let mockpit give apim's default environment access points ([54bbde4](https://github.com/gravitee-io-labs/gck/commit/54bbde4b139d461257c29c3e3a6a2b13d1b80ec2))
+* let vault read 1password secrets through connect ([fd80eb5](https://github.com/gravitee-io-labs/gck/commit/fd80eb5aab15d520d8048b5374d8f200d4df0226))
+
+
+### Bug Fixes
+
+* stop gateway proxies outliving their cpk controller ([d6b6b3c](https://github.com/gravitee-io-labs/gck/commit/d6b6b3c6d203c3b7e614e97839f8a83b4b420fa6))
+
 ## [1.5.1](https://github.com/gravitee-io-labs/gck/compare/v1.5.0...v1.5.1) (2026-10-20)
 
 
