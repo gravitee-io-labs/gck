@@ -289,28 +289,6 @@ func TestMergeWithDefaults_NoUserPortsFallsBackToDefaults(t *testing.T) {
 	}
 }
 
-func TestMergeWithContext_NodeImage(t *testing.T) {
-	tests := []struct {
-		name string
-		user string
-		ctx  string
-		want string
-	}{
-		{name: "user wins", user: "kindest/node:v1.36.0", ctx: "kindest/node:v1.37.0", want: "kindest/node:v1.36.0"},
-		{name: "context fills unset user", ctx: "kindest/node:v1.37.0", want: "kindest/node:v1.37.0"},
-		{name: "both unset", want: ""},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			k := KindConfig{Name: KindDefaultName, NodeImage: tt.user}
-			k.MergeWithContext(&KindConfig{NodeImage: tt.ctx})
-			if k.NodeImage != tt.want {
-				t.Fatalf("expected %q, got %q", tt.want, k.NodeImage)
-			}
-		})
-	}
-}
-
 func TestMergeWithDefaults_NodeImage(t *testing.T) {
 	k := KindConfig{Name: KindDefaultName}
 	k.MergeWithDefaults(&KindConfig{NodeImage: "kindest/node:v1.37.0"})

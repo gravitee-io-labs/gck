@@ -1,9 +1,11 @@
 package cmd
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/gravitee-io-labs/gck/internal/config"
+	"github.com/gravitee-io-labs/gck/internal/registry"
 )
 
 func TestGetPreloadRefs_NoBuilds(t *testing.T) {
@@ -272,6 +274,46 @@ func TestMergeResolvedIntoConfig_UserConfigFeaturesPreserved(t *testing.T) {
 	}
 	if c.Features.Gateway == nil || !c.Features.Gateway.Enabled {
 		t.Error("gateway feature from context was lost")
+	}
+}
+
+func TestMergeResolvedIntoConfig_NodeImage(t *testing.T) {
+	tests := []struct {
+		name    string
+		user    string
+		context string
+		flag    string
+		want    string
+	}{
+		{name: "flag replaces context", context: "kindest/node:v1.37.0", flag: "kindest/node:v1.36.4", want: "kindest/node:v1.36.4"},
+		{name: "flag alone", flag: "kindest/node:v1.36.4", want: "kindest/node:v1.36.4"},
+		{name: "context alone", context: "kindest/node:v1.37.0", want: "kindest/node:v1.37.0"},
+		{name: "user replaces flag and context", user: "kindest/node:v1.35.8", context: "kindest/node:v1.37.0", flag: "kindest/node:v1.36.4", want: "kindest/node:v1.35.8"},
+		{name: "none set", want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "stack", "gck.yaml"), "kind:\n  nodeImage: \""+tt.context+"\"\n")
+			writeFile(t, filepath.Join(root, "stack", "gck--pin-kube.yaml"), "description: \"Pin the Kubernetes version\"\nkind:\n  nodeImage: \""+tt.flag+"\"\n")
+			setupCfg(t, root, []string{"stack"})
+			setOverrides = map[string]string{}
+			cfg.Kind.NodeImage = tt.user
+
+			// The sequence of gck create: resolve, apply the flags, merge.
+			resolved, err := resolveContextConfig()
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if err := registry.ApplyFlags(resolved, []string{"pin-kube"}, setOverrides); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			mergeResolvedIntoConfig(cfg, resolved)
+
+			if cfg.Kind.NodeImage != tt.want {
+				t.Fatalf("expected node image %q, got %q", tt.want, cfg.Kind.NodeImage)
+			}
+		})
 	}
 }
 
