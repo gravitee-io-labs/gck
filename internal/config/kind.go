@@ -94,8 +94,7 @@ func (k *KindConfig) RawYAML() ([]byte, error) {
 
 // MergeWithContext merges context Kind requirements into the config. When
 // gck.yaml does not set a custom cluster name (still the default "gck"), the
-// context's kind.name is used. The context's node image applies when gck.yaml
-// sets none.
+// context's kind.name is used.
 //
 // Port mappings use union semantics keyed by (containerPort, protocol): user
 // ports override context ports on conflict, while context-only ports are
@@ -106,9 +105,6 @@ func (k *KindConfig) MergeWithContext(ctx *KindConfig) {
 	}
 	if ctx.Name != "" && k.Name == KindDefaultName {
 		k.Name = ctx.Name
-	}
-	if k.NodeImage == "" {
-		k.NodeImage = ctx.NodeImage
 	}
 	if len(k.Nodes) == 0 || len(ctx.Nodes) == 0 {
 		return

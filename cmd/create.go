@@ -83,6 +83,11 @@ func mergeResolvedIntoConfig(c *config.Config, resolved *config.ResolvedContext)
 	}
 	c.Images = config.MergeImages(c.Images, resolved.Images)
 	c.Kind.MergeWithContext(&resolved.Kind)
+	// Not in MergeWithContext: resolution runs it before the flags apply, and
+	// an image filled then would pass for gck.yaml's own and hide a flag's.
+	if c.Kind.NodeImage == "" {
+		c.Kind.NodeImage = resolved.Kind.NodeImage
+	}
 	c.Features = config.MergeFeatures(c.Features, resolved.Features)
 }
 
