@@ -16,6 +16,32 @@ make test
 gck delete gravitee
 ```
 
+### Pinning the Kubernetes version
+
+The cluster runs the Kubernetes version of the default node image of the Kind release gck is built with, so upgrading gck can move your tests to a newer Kubernetes. To hold a version, set `kind.nodeImage` in `gck.yaml`:
+
+```yaml
+kind:
+  nodeImage: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+```
+
+The image applies to every node, and only when the cluster is created: an existing cluster keeps its version until you delete it and create it again.
+
+To test against several versions from one pipeline, template the image from a var and set it per job:
+
+```yaml
+vars:
+  nodeImage: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+kind:
+  nodeImage: "{{ .nodeImage }}"
+```
+
+```bash
+gck create --from gravitee-io/apim --set nodeImage=kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+```
+
+> Node images are built for a given Kind release, and an image built for another release may fail to boot. Pick an image from the list the [Kind release notes](https://github.com/kubernetes-sigs/kind/releases) publish for the release gck is built with (`go version -m $(which gck) | grep sigs.k8s.io/kind`), and keep its `@sha256` digest: the tag alone does not identify the build.
+
 ## Private registries
 
 If your pipeline uses a private gck registry, write a `~/.netrc` file with the registry host's credentials before running `gck create`. gck reads `.netrc` automatically -- no extra flags needed:

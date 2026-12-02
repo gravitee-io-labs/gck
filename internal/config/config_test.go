@@ -289,6 +289,79 @@ func TestMergeWithDefaults_NoUserPortsFallsBackToDefaults(t *testing.T) {
 	}
 }
 
+func TestMergeWithContext_NodeImage(t *testing.T) {
+	tests := []struct {
+		name string
+		user string
+		ctx  string
+		want string
+	}{
+		{name: "user wins", user: "kindest/node:v1.36.0", ctx: "kindest/node:v1.37.0", want: "kindest/node:v1.36.0"},
+		{name: "context fills unset user", ctx: "kindest/node:v1.37.0", want: "kindest/node:v1.37.0"},
+		{name: "both unset", want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			k := KindConfig{Name: KindDefaultName, NodeImage: tt.user}
+			k.MergeWithContext(&KindConfig{NodeImage: tt.ctx})
+			if k.NodeImage != tt.want {
+				t.Fatalf("expected %q, got %q", tt.want, k.NodeImage)
+			}
+		})
+	}
+}
+
+func TestMergeWithDefaults_NodeImage(t *testing.T) {
+	k := KindConfig{Name: KindDefaultName}
+	k.MergeWithDefaults(&KindConfig{NodeImage: "kindest/node:v1.37.0"})
+	if k.NodeImage != "kindest/node:v1.37.0" {
+		t.Fatalf("expected node image from base, got %q", k.NodeImage)
+	}
+
+	k = KindConfig{Name: KindDefaultName, NodeImage: "kindest/node:v1.36.0"}
+	k.MergeWithDefaults(&KindConfig{NodeImage: "kindest/node:v1.37.0"})
+	if k.NodeImage != "kindest/node:v1.36.0" {
+		t.Fatalf("expected own node image kept, got %q", k.NodeImage)
+	}
+}
+
+// Kind parses its config strictly, so a nodeImage key would fail cluster
+// creation.
+func TestRawYAML_OmitsNodeImage(t *testing.T) {
+	k := KindConfig{NodeImage: "kindest/node:v1.37.0"}
+	k.ApplyDefaults()
+
+	raw, err := k.RawYAML()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	var fields map[string]any
+	if err := yaml.Unmarshal(raw, &fields); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, ok := fields["nodeImage"]; ok {
+		t.Fatalf("expected no nodeImage key in Kind config, got:\n%s", raw)
+	}
+	if k.NodeImage != "kindest/node:v1.37.0" {
+		t.Fatalf("expected RawYAML to leave the config unchanged, got %q", k.NodeImage)
+	}
+}
+
+func TestLoad_NodeImage(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "gck.yaml")
+	data := []byte("kind:\n  nodeImage: \"{{ .nodeImage }}\"\nvars:\n  nodeImage: kindest/node:v1.37.0\n")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	cfg, err := Load(path, map[string]string{"nodeImage": "kindest/node:v1.36.0"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.Kind.NodeImage != "kindest/node:v1.36.0" {
+		t.Fatalf("expected --set to override the node image, got %q", cfg.Kind.NodeImage)
+	}
+}
+
 func TestMergeImages_BothEmpty(t *testing.T) {
 	result := MergeImages(ImagesConfig{}, ImagesConfig{})
 	if result.Preload != nil {

@@ -9,7 +9,10 @@ import (
 
 const waitForReadyTimeout = 2 * time.Minute
 
-func Create(name string, rawConfig []byte) error {
+// Create creates the named cluster from rawConfig unless it already exists. A
+// non-empty nodeImage replaces the node image on every node, which sets the
+// Kubernetes version; empty keeps the default of the Kind library gck embeds.
+func Create(name string, rawConfig []byte, nodeImage string) error {
 	provider := cluster.NewProvider()
 
 	exists, err := Exists(name)
@@ -20,11 +23,14 @@ func Create(name string, rawConfig []byte) error {
 		return nil
 	}
 
-	return provider.Create(
-		name,
+	opts := []cluster.CreateOption{
 		cluster.CreateWithRawConfig(rawConfig),
 		cluster.CreateWithWaitForReady(waitForReadyTimeout),
-	)
+	}
+	if nodeImage != "" {
+		opts = append(opts, cluster.CreateWithNodeImage(nodeImage))
+	}
+	return provider.Create(name, opts...)
 }
 
 func Delete(name string) error {
