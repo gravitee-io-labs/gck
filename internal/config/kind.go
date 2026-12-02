@@ -16,6 +16,11 @@ type KindConfig struct {
 	Name                    string     `yaml:"name"`
 	Nodes                   []KindNode `yaml:"nodes"`
 	ContainerdConfigPatches []string   `yaml:"containerdConfigPatches,omitempty"`
+
+	// NodeImage is the node image for every node in the cluster, which sets
+	// the Kubernetes version. It is a gck field, not a Kind one: RawYAML leaves
+	// it out of the Kind config and the caller hands it to Kind separately.
+	NodeImage string `yaml:"nodeImage,omitempty"`
 }
 
 func (k *KindConfig) ApplyDefaults() {
@@ -79,14 +84,18 @@ func MergePortMappings(base, override []PortMapping) []PortMapping {
 	return result
 }
 
-// RawYAML returns the KindConfig serialized as YAML.
+// RawYAML returns the KindConfig serialized as a Kind cluster config. NodeImage
+// is left out: Kind parses its config strictly and has no such field.
 func (k *KindConfig) RawYAML() ([]byte, error) {
-	return yaml.Marshal(k)
+	out := *k
+	out.NodeImage = ""
+	return yaml.Marshal(&out)
 }
 
 // MergeWithContext merges context Kind requirements into the config. When
 // gck.yaml does not set a custom cluster name (still the default "gck"), the
-// context's kind.name is used.
+// context's kind.name is used. The context's node image applies when gck.yaml
+// sets none.
 //
 // Port mappings use union semantics keyed by (containerPort, protocol): user
 // ports override context ports on conflict, while context-only ports are
@@ -97,6 +106,9 @@ func (k *KindConfig) MergeWithContext(ctx *KindConfig) {
 	}
 	if ctx.Name != "" && k.Name == KindDefaultName {
 		k.Name = ctx.Name
+	}
+	if k.NodeImage == "" {
+		k.NodeImage = ctx.NodeImage
 	}
 	if len(k.Nodes) == 0 || len(ctx.Nodes) == 0 {
 		return
@@ -117,6 +129,9 @@ func (k *KindConfig) MergeWithDefaults(defaults *KindConfig) {
 	}
 	if k.Name == KindDefaultName && defaults.Name != "" {
 		k.Name = defaults.Name
+	}
+	if k.NodeImage == "" {
+		k.NodeImage = defaults.NodeImage
 	}
 	if len(k.Nodes) == 0 && len(defaults.Nodes) > 0 {
 		k.Nodes = make([]KindNode, len(defaults.Nodes))

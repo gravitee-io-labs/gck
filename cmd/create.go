@@ -207,7 +207,7 @@ func createCluster(resolved *config.ResolvedContext, activeFlags []string) error
 	}
 	if err := logger.WithSpinner(
 		fmt.Sprintf("Creating cluster %q", cfg.Kind.Name),
-		func() error { return kind.Create(cfg.Kind.Name, kindConfig) },
+		func() error { return kind.Create(cfg.Kind.Name, kindConfig, cfg.Kind.NodeImage) },
 	); err != nil {
 		return err
 	}

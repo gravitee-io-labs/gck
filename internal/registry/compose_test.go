@@ -488,6 +488,27 @@ func TestMergeKind_EmptyChildInheritsBase(t *testing.T) {
 	}
 }
 
+func TestMergeKind_NodeImage(t *testing.T) {
+	tests := []struct {
+		name  string
+		base  string
+		child string
+		want  string
+	}{
+		{name: "child wins", base: "kindest/node:v1.35.0", child: "kindest/node:v1.37.0", want: "kindest/node:v1.37.0"},
+		{name: "empty child inherits base", base: "kindest/node:v1.37.0", want: "kindest/node:v1.37.0"},
+		{name: "child sets it alone", child: "kindest/node:v1.37.0", want: "kindest/node:v1.37.0"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := mergeKind(config.KindConfig{NodeImage: tt.base}, config.KindConfig{NodeImage: tt.child})
+			if result.NodeImage != tt.want {
+				t.Fatalf("expected %q, got %q", tt.want, result.NodeImage)
+			}
+		})
+	}
+}
+
 func TestMergeKind_ChildNodesInheritParentPorts(t *testing.T) {
 	base := config.KindConfig{
 		Nodes: []config.KindNode{{

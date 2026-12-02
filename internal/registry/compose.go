@@ -98,6 +98,9 @@ func mergeKind(base, child config.KindConfig) config.KindConfig {
 	if child.Kind != "" {
 		result.Kind = child.Kind
 	}
+	if child.NodeImage != "" {
+		result.NodeImage = child.NodeImage
+	}
 	if len(child.ContainerdConfigPatches) > 0 {
 		result.ContainerdConfigPatches = child.ContainerdConfigPatches
 	}

@@ -375,6 +375,7 @@ Configuration for the Kind (Kubernetes-in-Docker) cluster.
 | `containerdConfigPatches` | string[] | No | Raw containerd configuration patches applied to all nodes in the cluster. |
 | `kind` | string | No | Kind resource type (always "Cluster"). Default: `Cluster`. |
 | `name` | string | No | Name of the Kind cluster. Default: `gck`. |
+| `nodeImage` | string | No | Node image for every node in the cluster, which sets its Kubernetes version (e.g. "kindest/node:v1.37.0"). When omitted, Kind uses the default image of the Kind release gck is built with. A child context's value replaces its parent's, and a value in gck.yaml replaces the context's. Applies when the cluster is created; an existing cluster keeps its version. |
 | `nodes` | object[] | No | List of cluster nodes. Defaults to a single control-plane node when omitted. |
 
 ### `kind.nodes[*]`
