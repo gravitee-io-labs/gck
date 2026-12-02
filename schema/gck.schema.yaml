@@ -256,7 +256,11 @@ $defs:
         type: array
         description: >-
           Raw kubeadm configuration patches applied to this node
-          during cluster creation.
+          during cluster creation. A patch that sets apiVersion applies
+          only to that kubeadm config version: kubeadm.k8s.io/v1beta4 from
+          Kubernetes 1.36, v1beta3 from 1.23 to 1.35. Leave apiVersion out
+          to apply a patch to any version. Kind skips a patch that matches
+          no document without reporting an error.
         items:
           type: string
 

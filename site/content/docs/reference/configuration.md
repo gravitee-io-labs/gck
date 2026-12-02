@@ -388,7 +388,7 @@ Configuration for a single Kind cluster node.
 |-------|------|----------|-------------|
 | `extraMounts` | object[] | No | Additional bind-mounts from the host filesystem into the node container. |
 | `extraPortMappings` | object[] | No | Additional port mappings from the host to the node container, enabling access to NodePort services from the host machine. |
-| `kubeadmConfigPatches` | string[] | No | Raw kubeadm configuration patches applied to this node during cluster creation. |
+| `kubeadmConfigPatches` | string[] | No | Raw kubeadm configuration patches applied to this node during cluster creation. A patch that sets apiVersion applies only to that kubeadm config version: kubeadm.k8s.io/v1beta4 from Kubernetes 1.36, v1beta3 from 1.23 to 1.35. Leave apiVersion out to apply a patch to any version. Kind skips a patch that matches no document without reporting an error. |
 | `labels` | map | No | Labels to apply to the node. |
 | `role` | string | No | Node role in the cluster (e.g. "control-plane" or "worker"). |
 
