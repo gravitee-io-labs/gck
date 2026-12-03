@@ -286,6 +286,24 @@ components:
         # the Management API refuses one under 32 bytes. Charts before 4.15
         # render it unquoted, hence a plain scalar.
         jwtSecret: "{{ .jwtSecret }}"
+        # The chart's in-memory users up to 4.14, which 4.15 drops: kept so
+        # every APIM line offers the same logins.
+        extraInMemoryUsers: |
+          - user:
+            username: user
+            # Password value: password
+            password: $2a$10$9kjw/SH9gucCId3Lnt6EmuFreUAcXSZgpvAYuW2ISv7hSOhHRH1AO
+            roles: ORGANIZATION:USER, ENVIRONMENT:USER
+          - user:
+            username: api1
+            # Password value: api1
+            password: $2a$10$iXdXO4wAYdhx2LOwijsp7.PsoAZQ05zEdHxbriIYCbtyo.y32LTji
+            roles: ORGANIZATION:USER, ENVIRONMENT:API_PUBLISHER
+          - user:
+            username: application1
+            # Password value: application1
+            password: $2a$10$2gtKPYRB9zaVaPcn5RBx/.3T.7SeZoDGs9GKqbo9G64fKyXFR1He.
+            roles: ORGANIZATION:USER, ENVIRONMENT:USER
         secrets:
           kubernetes:
             enabled: true

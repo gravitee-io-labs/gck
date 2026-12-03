@@ -134,6 +134,7 @@ context that installs the APIM chart (`apim/base`, `gamma`) declares a
 value from it. Keep the value a plain YAML scalar of at least 32 bytes
 (letters, digits, hyphens): charts before 4.15 render it unquoted.
 
-The 4.15 chart also declares only the `admin` in-memory user: `user`,
-`api1` and `application1` are gone. A context that needs them declares them
-in `extraInMemoryUsers`.
+The 4.15 chart also declares only the `admin` in-memory user. Those
+contexts restore the former defaults (`user`, `api1`, `application1`, with
+their former passwords) in `extraInMemoryUsers`, so logins stay the same on
+every APIM line.
