@@ -124,3 +124,16 @@ start without the file. To use another path, set it at creation time:
 gck create --from <context-path> --set licenseFile=/path/to/license.key
 \```
 ```
+
+## Management API JWT secret
+
+From 4.15 the APIM chart has no default `jwtSecret` and fails to render
+without one, and the Management API refuses a secret under 32 bytes. Every
+context that installs the APIM chart (`apim/base`, `gamma`) declares a
+`jwtSecret` var with a throwaway default and sets the top-level `jwtSecret`
+value from it. Keep the value a plain YAML scalar of at least 32 bytes
+(letters, digits, hyphens): charts before 4.15 render it unquoted.
+
+The 4.15 chart also declares only the `admin` in-memory user: `user`,
+`api1` and `application1` are gone. A context that needs them declares them
+in `extraInMemoryUsers`.

@@ -19,6 +19,9 @@ vars:
   helmChartLocator:
     default: "graviteeio/apim"
     description: "Helm chart reference: repo/chart, oci://registry/path/chart, a path or a URL. An OCI chart needs an explicit helmVersion"
+  jwtSecret:
+    default: "gck-throwaway-jwt-secret-not-for-production"
+    description: "Secret the Management API signs its JWTs with: at least 32 bytes of letters, digits and hyphens. The default is public: override it on any cluster others can reach"
   apiUrl:
     default: "http://apim-api.gravitee.gck.local"
     description: "Management API base URL used by all UIs"
@@ -279,6 +282,10 @@ components:
       chart: "{{ .helmChartLocator }}"
       version: "{{ .helmVersion }}"
       values:
+        # Required from APIM 4.15: the chart fails to render without one, and
+        # the Management API refuses one under 32 bytes. Charts before 4.15
+        # render it unquoted, hence a plain scalar.
+        jwtSecret: "{{ .jwtSecret }}"
         secrets:
           kubernetes:
             enabled: true
