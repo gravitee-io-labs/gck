@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/gravitee-io-labs/gck/compare/v1.6.0...v1.7.0) (2026-12-04)
+
+
+### Features
+
+* let kind.nodeImage pin the cluster's kubernetes version ([108de89](https://github.com/gravitee-io-labs/gck/commit/108de898a9044eb574f10bb91cfe271e872fca08))
+
+
+### Bug Fixes
+
+* create clusters on kubernetes 1.37 by default ([c5fe2ec](https://github.com/gravitee-io-labs/gck/commit/c5fe2ec1cad75dd4999638964cfc8ee88e5dce62))
+* let a context flag replace its context's kind.nodeImage ([9fd523e](https://github.com/gravitee-io-labs/gck/commit/9fd523e167d839d5c795ef7a5edc4b80d8e14293))
+
 ## [1.6.0](https://github.com/gravitee-io-labs/gck/compare/v1.5.1...v1.6.0) (2026-12-01)
 
 
