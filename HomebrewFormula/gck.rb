@@ -5,21 +5,21 @@
 class Gck < Formula
   desc "Full Kubernetes environments, composed and deployed in one command"
   homepage "https://gravitee-io-labs.github.io/gck/"
-  version "1.6.0"
+  version "1.7.0"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.6.0/gck_1.6.0_darwin_amd64.zip"
-      sha256 "992384df461e147390c8076ff5b57d5d9404281412d697a27d3a0a6410c384cf"
+      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.7.0/gck_1.7.0_darwin_amd64.zip"
+      sha256 "1f3d1dc8467b93ba781106a7fbb7dac5fb3f31bf29232800835883a1507fb394"
 
       define_method(:install) do
         bin.install "gck"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.6.0/gck_1.6.0_darwin_arm64.zip"
-      sha256 "88f524074a4f1259e37bc8e0f140b9683d4b798e4fcbedf785576cbe792dc739"
+      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.7.0/gck_1.7.0_darwin_arm64.zip"
+      sha256 "456f260ff89e7b39cb6dd4082b40be5b3f953ea9710715aeba7748a8b487f348"
 
       define_method(:install) do
         bin.install "gck"
@@ -29,15 +29,15 @@ class Gck < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.6.0/gck_1.6.0_linux_amd64.tar.gz"
-      sha256 "f43cd865da7ac5a0aa136041d9e568caa08b945248f845cd3a7700e55826af09"
+      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.7.0/gck_1.7.0_linux_amd64.tar.gz"
+      sha256 "a8b7bb56b8e9e64210dbe00b25aacb5e980a97b24030835733cb1f531e2d1827"
       define_method(:install) do
         bin.install "gck"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.6.0/gck_1.6.0_linux_arm64.tar.gz"
-      sha256 "1e6e2a50297204e17242c77f55abfc05a61c041513c6ac0d5eeaa56616a974fc"
+      url "https://github.com/gravitee-io-labs/gck/releases/download/v1.7.0/gck_1.7.0_linux_arm64.tar.gz"
+      sha256 "9a21de166516918c8fd772a9c2823add683c5c7192ca939d1d8605429abb4901"
       define_method(:install) do
         bin.install "gck"
       end
