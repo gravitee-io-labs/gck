@@ -28,17 +28,6 @@ go install github.com/gravitee-io-labs/gck@latest
 
 For other installation methods, see [Installation](https://gravitee-io-labs.github.io/gck/docs/getting-started/installation/).
 
-The inspector is reachable on `http://localhost:30274` with no extra setup. To
-serve it on a hostname, pass `--enable-route` (see
-[Serving the inspector on a hostname](#serving-the-inspector-on-a-hostname));
-that turns on local DNS, which needs a one-time OS setup (may require `sudo`):
-
-```bash
-gck setup dns
-```
-
-See the [Networking guide](https://gravitee-io-labs.github.io/gck/docs/guides/networking/#local-dns) for details.
-
 ## Usage
 
 ### Create
@@ -95,24 +84,6 @@ your own token, at least 32 characters, with `--set apiToken=...`.
 > network interface of your machine, so do not run this context on a network
 > you do not trust.
 
-## Serving the inspector on a hostname
-
-Pass `--enable-route` to serve the inspector through the Kubernetes Gateway
-API with a local DNS record:
-
-```bash
-gck create --from modelcontextprotocol/inspector/standalone --enable-route
-```
-
-The inspector is then available at `http://mcp-inspector.gck.local`, alongside
-the NodePort, and the Apps tab loads its sandbox from
-`http://mcp-inspector-sandbox.gck.local`, which must stay a different origin.
-Override them with `--set hostname=...` and `--set sandboxHostname=...`.
-
-The flag turns on gck's `gateway` and `dns` features, which brings up a
-cloud-provider-kind load balancer and the local DNS server. On macOS the load
-balancer needs a packet tunnel, so `gck create` prompts for your password.
-
 ## Composing with another stack
 
 `modelcontextprotocol/inspector/base` is the inspector without a cluster of its
@@ -121,31 +92,36 @@ whose MCP servers you want to inspect, so the inspector runs in the same
 cluster:
 
 ```bash
-gck create --from gravitee-io/apim --from modelcontextprotocol/inspector/base --enable-route
+gck create --from gravitee-io/apim --from modelcontextprotocol/inspector/base
 ```
 
-The product context keeps naming the cluster. From the inspector, add a server
-by its Service name, or by the `*.gck.local` hostname the stack serves it on:
-gck makes those resolve inside the cluster as well as on your machine.
+The product context keeps naming the cluster, and the inspector is on
+`http://localhost:30274`. Add a server by its Service name, or by the
+`*.gck.local` hostname the stack serves it on: when the stack enables gck's
+`dns` feature, those names resolve inside the cluster as well as on your
+machine.
 
-To add the inspector to a cluster that is already running, name its
-components in a patch file:
+To add the inspector to a cluster that is already running, name its component
+in a patch file:
 
 ```yaml
 # inspector-patch.yaml
 components:
   - name: mcp-inspector
-  - name: mcp-inspector-route
 ```
 
-Then patch with the cluster's contexts and the base in `--from`, and collect
-the new hostnames:
+Then patch with the cluster's contexts and the base in `--from`:
 
 ```bash
 gck patch inspector-patch.yaml --name gravitee \
-  --from gravitee-io/apim --from modelcontextprotocol/inspector/base --enable-route
-gck refresh dns
+  --from gravitee-io/apim --from modelcontextprotocol/inspector/base
 ```
 
-A running Kind cluster cannot gain host ports, so reach the inspector at
-`http://mcp-inspector.gck.local` rather than `localhost:30274`.
+A running Kind cluster cannot gain host ports, so forward them:
+
+```bash
+kubectl port-forward svc/mcp-inspector 30274:30274 30275:30275
+```
+
+The inspector is served over plain HTTP, so open it on `localhost`: browsers
+only grant the APIs it needs to secure contexts, and `localhost` is one.

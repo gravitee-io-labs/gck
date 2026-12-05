@@ -12,12 +12,6 @@ vars:
   catalog:
     default: '{"mcpServers":{}}'
     description: "Server list the inspector starts with, as mcp.json content; edits made in the UI last until the pod is recreated"
-  hostname:
-    default: "mcp-inspector.gck.local"
-    description: "Hostname the inspector is served on when --enable-route is passed"
-  sandboxHostname:
-    default: "mcp-inspector-sandbox.gck.local"
-    description: "Hostname the Apps tab sandbox is served on when --enable-route is passed; it must differ from hostname"
 images:
   preload:
     refs:
@@ -51,17 +45,6 @@ components:
               app: mcp-inspector
           data:
             mcp.json: '{{ .catalog }}'
-        # The names the inspector accepts besides localhost. Empty here, so the
-        # inspector keeps its defaults; --enable-route replaces this ConfigMap
-        # with the route's hostnames, since a flag cannot patch one env entry
-        # of the Deployment below.
-        - apiVersion: v1
-          kind: ConfigMap
-          metadata:
-            name: mcp-inspector-origins
-            labels:
-              app: mcp-inspector
-          data: {}
         - apiVersion: apps/v1
           kind: Deployment
           metadata:
@@ -113,26 +96,6 @@ components:
                       # write OAuth tokens to a plaintext file on the node.
                       - name: MCP_INSPECTOR_SECRET_STORE
                         value: memory
-                      # An absent key leaves the variable unset, and the
-                      # inspector treats an empty one the same way.
-                      - name: ALLOWED_ORIGINS
-                        valueFrom:
-                          configMapKeyRef:
-                            name: mcp-inspector-origins
-                            key: ALLOWED_ORIGINS
-                            optional: true
-                      - name: MCP_INSPECTOR_ALLOWED_HOSTS
-                        valueFrom:
-                          configMapKeyRef:
-                            name: mcp-inspector-origins
-                            key: MCP_INSPECTOR_ALLOWED_HOSTS
-                            optional: true
-                      - name: MCP_SANDBOX_FULL_ADDRESS
-                        valueFrom:
-                          configMapKeyRef:
-                            name: mcp-inspector-origins
-                            key: MCP_SANDBOX_FULL_ADDRESS
-                            optional: true
                     ports:
                       - containerPort: 30274
                         name: http

@@ -155,13 +155,12 @@ The `modelcontextprotocol/inspector/base` context deploys the [MCP Inspector](ht
 ```bash
 gck create \
   --from gravitee-io/apim \
-  --from modelcontextprotocol/inspector/base \
-  --enable-route
+  --from modelcontextprotocol/inspector/base
 ```
 
-With `--enable-route`, the inspector is served at `http://mcp-inspector.gck.local`. Add servers from its UI by Service name or by the stack's `*.gck.local` hostnames, which resolve inside the cluster too (see [In-cluster DNS resolution]({{< ref "/docs/guides/networking#in-cluster-dns-resolution" >}})).
+The inspector is on `http://localhost:30274`. Add servers from its UI by Service name or by the stack's `*.gck.local` hostnames, which resolve inside the cluster too (see [In-cluster DNS resolution]({{< ref "/docs/guides/networking#in-cluster-dns-resolution" >}})).
 
-> The inspector checks the `Host` of every request. `--enable-route` adds its hostnames to the names it accepts; without the flag it answers `localhost` and IP addresses only, with 403 to any other name.
+> Open the inspector on `localhost`, not on a hostname routed through the Gateway: it is served over plain HTTP and needs browser APIs that only secure contexts get, and its `Host` check answers 403 to names it does not know.
 
 ## Abstract contexts
 
