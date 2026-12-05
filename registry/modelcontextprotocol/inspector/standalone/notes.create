@@ -1,0 +1,9 @@
+---
+# Titled "MCP Inspector" so it replaces the base's block: this variant lists
+# fastmcp from the start. The endpoint rows come from the base.
+title: MCP Inspector
+---
+Servers   fastmcp at http://fastmcp:8000/mcp, listed but not connected
+Add       any server by its in-cluster URL, e.g. http://<service>.<namespace>:<port>/mcp
+API       x-mcp-remote-auth: Bearer gck-local-mcp-inspector-api-token
+          (or the apiToken you passed with --set)

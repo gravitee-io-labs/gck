@@ -358,6 +358,7 @@ composing multiple products or running them side by side:
 | Kibana / OpenSearch Dashboards | 30601  |
 | llm-d inference sim   | 30802           |
 | MailHog               | 30825 / 31025   |
+| MCP Inspector         | 30274 (UI) / 30275 (Apps sandbox) |
 | MockServer            | 31080           |
 | OTLP (collector, Tempo, Jaeger) | 30317 (gRPC) / 30318 (HTTP) |
 | Prometheus            | 30909           |

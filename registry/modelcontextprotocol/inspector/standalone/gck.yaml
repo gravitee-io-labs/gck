@@ -1,0 +1,27 @@
+from:
+  - fastmcp/standalone
+  - modelcontextprotocol/inspector/base
+vars:
+  clusterName:
+    default: "mcp-inspector"
+    description: "Name of the Kind cluster"
+  # Start with the composed test server listed.
+  modelcontextprotocol:
+    inspector:
+      base:
+        catalog:
+          default: '{"mcpServers":{"fastmcp":{"type":"streamable-http","url":"http://fastmcp:8000/mcp"}}}'
+kind:
+  name: "{{ .clusterName }}"
+components:
+  - name: mcp-inspector
+    # fastmcp installs its server at startup; wait for it so the server the
+    # inspector lists can be connected as soon as gck create returns.
+    requires:
+      - component: fastmcp
+        conditions:
+          ready: true
+        selector:
+          matchLabels:
+            app: fastmcp
+        timeout: 5m
