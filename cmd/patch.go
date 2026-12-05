@@ -192,7 +192,7 @@ func runPatch(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	if err := installComponents(ctx, resolved, filter, installer.InstallOpts{DryRun: patchDryRun}); err != nil {
+	if err := installComponents(ctx, resolved, filter, installer.InstallOpts{KubeContext: kind.KubeContext(clusterName), DryRun: patchDryRun}); err != nil {
 		return err
 	}
 

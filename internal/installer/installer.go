@@ -10,8 +10,11 @@ import (
 
 // InstallOpts carries optional flags for an install operation.
 type InstallOpts struct {
-	DryRun     bool
-	DiffWriter io.Writer
+	// KubeContext is the kubeconfig context of the target cluster. Every
+	// client of the install uses it, whatever the kubeconfig's current-context.
+	KubeContext string
+	DryRun      bool
+	DiffWriter  io.Writer
 }
 
 // Installer deploys and removes components.

@@ -9,12 +9,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/client-go/kubernetes"
-	"k8s.io/client-go/rest"
-	"k8s.io/client-go/tools/clientcmd"
 )
 
-func WaitForReady(ctx context.Context, releaseName, namespace string, timeout time.Duration, matchLabels map[string]string) error {
-	config, err := getKubeConfig()
+// WaitForReady polls the cluster behind kubeContext until the selected pods are ready.
+func WaitForReady(ctx context.Context, kubeContext, releaseName, namespace string, timeout time.Duration, matchLabels map[string]string) error {
+	config, err := restConfig(kubeContext)
 	if err != nil {
 		return fmt.Errorf("kube config: %w", err)
 	}
@@ -47,16 +46,6 @@ func WaitForReady(ctx context.Context, releaseName, namespace string, timeout ti
 			}
 		}
 	}
-}
-
-func getKubeConfig() (*rest.Config, error) {
-	config, err := rest.InClusterConfig()
-	if err == nil {
-		return config, nil
-	}
-	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
-	kubeconfig := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(loadingRules, &clientcmd.ConfigOverrides{})
-	return kubeconfig.ClientConfig()
 }
 
 func checkPodsReady(ctx context.Context, clientset *kubernetes.Clientset, releaseName, namespace string, matchLabels map[string]string) (bool, error) {

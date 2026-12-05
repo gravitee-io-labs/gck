@@ -47,6 +47,11 @@ func Delete(name string) error {
 	return provider.Delete(name, "")
 }
 
+// KubeContext returns the kubeconfig context Kind writes for the named cluster.
+func KubeContext(name string) string {
+	return "kind-" + name
+}
+
 func Exists(name string) (bool, error) {
 	provider := cluster.NewProvider()
 
