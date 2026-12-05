@@ -68,7 +68,7 @@ func installComponents(
 					matchLabels = req.Selector.MatchLabels
 				}
 				if err := logger.WithSpinner(fmt.Sprintf("Waiting for %q to be ready", req.Component), func() error {
-					return installer.WaitForReady(ctx, req.Component, depNamespace, timeout, matchLabels)
+					return installer.WaitForReady(ctx, opts.KubeContext, req.Component, depNamespace, timeout, matchLabels)
 				}); err != nil {
 					return fmt.Errorf("requirement %q not ready: %w", req.Component, err)
 				}
@@ -125,7 +125,7 @@ func installComponents(
 			if err := logger.WithSpinner(
 				fmt.Sprintf("Waiting for %q to be ready", comp.Name),
 				func() error {
-					return installer.WaitForReady(ctx, comp.Name, ns, timeout, matchLabels)
+					return installer.WaitForReady(ctx, opts.KubeContext, comp.Name, ns, timeout, matchLabels)
 				},
 			); err != nil {
 				return fmt.Errorf("component %q not ready: %w", comp.Name, err)

@@ -18,9 +18,7 @@ import (
 	"k8s.io/client-go/discovery/cached/memory"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
-	"k8s.io/client-go/rest"
 	"k8s.io/client-go/restmapper"
-	"k8s.io/client-go/tools/clientcmd"
 	"sigs.k8s.io/yaml"
 )
 
@@ -30,16 +28,6 @@ const (
 
 // ManifestInstaller installs components from plain Kubernetes manifest files.
 type ManifestInstaller struct{}
-
-func getConfig() (*rest.Config, error) {
-	config, err := rest.InClusterConfig()
-	if err == nil {
-		return config, nil
-	}
-	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
-	kubeconfig := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(loadingRules, &clientcmd.ConfigOverrides{})
-	return kubeconfig.ClientConfig()
-}
 
 func hasK8sWork(k8s *config.K8sSpec) bool {
 	return len(k8s.ManifestFiles) > 0 || len(k8s.Manifests) > 0 ||
@@ -54,7 +42,7 @@ func (m *ManifestInstaller) Install(ctx context.Context, comp config.Component, 
 		return fmt.Errorf("component %q has no manifest files, inline manifests, secrets, or configMaps", comp.Name)
 	}
 
-	config, err := getConfig()
+	config, err := restConfig(opts.KubeContext)
 	if err != nil {
 		return fmt.Errorf("kube config: %w", err)
 	}

@@ -278,7 +278,7 @@ func createCluster(resolved *config.ResolvedContext, activeFlags []string) error
 		injectGatewayComponents(resolved)
 	}
 
-	if err := installComponents(ctx, resolved, nil, installer.InstallOpts{}); err != nil {
+	if err := installComponents(ctx, resolved, nil, installer.InstallOpts{KubeContext: kind.KubeContext(cfg.Kind.Name)}); err != nil {
 		return err
 	}
 
