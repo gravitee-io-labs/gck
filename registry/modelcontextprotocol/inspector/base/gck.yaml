@@ -1,0 +1,189 @@
+abstract: true
+vars:
+  imageRepository:
+    default: "ghcr.io/modelcontextprotocol/inspector"
+    description: "MCP Inspector Docker image repository"
+  imageTag:
+    default: "2.17.0"
+    description: "MCP Inspector Docker image tag"
+  apiToken:
+    default: "gck-local-mcp-inspector-api-token"
+    description: "Bearer token the inspector's /api routes require, at least 32 characters; the web page embeds it, so it only blocks cross-origin requests"
+  catalog:
+    default: '{"mcpServers":{}}'
+    description: "Server list the inspector starts with, as mcp.json content; edits made in the UI last until the pod is recreated"
+  hostname:
+    default: "mcp-inspector.gck.local"
+    description: "Hostname the inspector is served on when --enable-route is passed"
+  sandboxHostname:
+    default: "mcp-inspector-sandbox.gck.local"
+    description: "Hostname the Apps tab sandbox is served on when --enable-route is passed; it must differ from hostname"
+images:
+  preload:
+    refs:
+      - "{{ .imageRepository }}:{{ .imageTag }}"
+# Declared without a cluster name so this layer composes onto any stack: port
+# mappings are merged as a union, so 30274 and 30275 are added alongside the
+# ports the other contexts map.
+kind:
+  nodes:
+    - role: control-plane
+      extraPortMappings:
+        - containerPort: 30274
+          hostPort: 30274
+        - containerPort: 30275
+          hostPort: 30275
+components:
+  - name: mcp-inspector
+    type: k8s
+    conditions:
+      ready: true
+    selector:
+      matchLabels:
+        app: mcp-inspector
+    k8s:
+      manifests:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: mcp-inspector-catalog
+            labels:
+              app: mcp-inspector
+          data:
+            mcp.json: '{{ .catalog }}'
+        # The names the inspector accepts besides localhost. Empty here, so the
+        # inspector keeps its defaults; --enable-route replaces this ConfigMap
+        # with the route's hostnames, since a flag cannot patch one env entry
+        # of the Deployment below.
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: mcp-inspector-origins
+            labels:
+              app: mcp-inspector
+          data: {}
+        - apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: mcp-inspector
+            labels:
+              app: mcp-inspector
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: mcp-inspector
+            template:
+              metadata:
+                labels:
+                  app: mcp-inspector
+              spec:
+                # The service is named mcp-inspector, so service links would
+                # inject MCP_INSPECTOR_* variables into the pod, the prefix
+                # the inspector reads its own settings from.
+                enableServiceLinks: false
+                # The inspector writes its server list back to mcp.json, so it
+                # cannot be the read-only ConfigMap mount: copy it into a
+                # writable volume once, and keep the UI's edits on restarts.
+                initContainers:
+                  - name: seed-catalog
+                    image: "{{ .imageRepository }}:{{ .imageTag }}"
+                    command: ["sh", "-c"]
+                    args:
+                      - test -f /home/node/.mcp-inspector/mcp.json || cp /seed/mcp.json /home/node/.mcp-inspector/mcp.json
+                    volumeMounts:
+                      - name: catalog
+                        mountPath: /home/node/.mcp-inspector
+                      - name: seed
+                        mountPath: /seed
+                containers:
+                  - name: mcp-inspector
+                    image: "{{ .imageRepository }}:{{ .imageTag }}"
+                    env:
+                      # Listen on the NodePort numbers: the inspector's default
+                      # allowed origins carry the port it binds, and it hands
+                      # the browser the sandbox URL with that port.
+                      - name: CLIENT_PORT
+                        value: "30274"
+                      - name: MCP_SANDBOX_PORT
+                        value: "30275"
+                      - name: MCP_INSPECTOR_API_TOKEN
+                        value: "{{ .apiToken }}"
+                      # Without this, the volume below makes the inspector
+                      # write OAuth tokens to a plaintext file on the node.
+                      - name: MCP_INSPECTOR_SECRET_STORE
+                        value: memory
+                      # An absent key leaves the variable unset, and the
+                      # inspector treats an empty one the same way.
+                      - name: ALLOWED_ORIGINS
+                        valueFrom:
+                          configMapKeyRef:
+                            name: mcp-inspector-origins
+                            key: ALLOWED_ORIGINS
+                            optional: true
+                      - name: MCP_INSPECTOR_ALLOWED_HOSTS
+                        valueFrom:
+                          configMapKeyRef:
+                            name: mcp-inspector-origins
+                            key: MCP_INSPECTOR_ALLOWED_HOSTS
+                            optional: true
+                      - name: MCP_SANDBOX_FULL_ADDRESS
+                        valueFrom:
+                          configMapKeyRef:
+                            name: mcp-inspector-origins
+                            key: MCP_SANDBOX_FULL_ADDRESS
+                            optional: true
+                    ports:
+                      - containerPort: 30274
+                        name: http
+                      - containerPort: 30275
+                        name: sandbox
+                    startupProbe:
+                      httpGet:
+                        path: /healthz
+                        port: 30274
+                      periodSeconds: 2
+                      failureThreshold: 30
+                    readinessProbe:
+                      httpGet:
+                        path: /healthz
+                        port: 30274
+                    livenessProbe:
+                      httpGet:
+                        path: /healthz
+                        port: 30274
+                    volumeMounts:
+                      - name: catalog
+                        mountPath: /home/node/.mcp-inspector
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 128Mi
+                      limits:
+                        cpu: 500m
+                        memory: 512Mi
+                volumes:
+                  - name: catalog
+                    emptyDir: {}
+                  - name: seed
+                    configMap:
+                      name: mcp-inspector-catalog
+        - apiVersion: v1
+          kind: Service
+          metadata:
+            name: mcp-inspector
+            labels:
+              app: mcp-inspector
+          spec:
+            type: NodePort
+            ports:
+              - port: 30274
+                targetPort: 30274
+                nodePort: 30274
+                name: http
+              - port: 30275
+                targetPort: 30275
+                nodePort: 30275
+                name: sandbox
+            selector:
+              app: mcp-inspector
