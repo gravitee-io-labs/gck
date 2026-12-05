@@ -1,0 +1,17 @@
+---
+title: MCP Inspector
+endpoints:
+  - name: MCP Inspector
+    url: http://localhost:30274
+  - name: MCP Apps sandbox
+    url: http://localhost:30275/sandbox
+    note: used by the Apps tab
+  - name: MCP Inspector (route)
+    url: http://mcp-inspector.gck.local
+    note: after a one-time "gck setup dns"
+    when: '{{ hasFlag "enable-route" }}'
+---
+Add       any server by its in-cluster URL, e.g. http://<service>.<namespace>:<port>/mcp,
+          or by its *.gck.local hostname when the stack serves one
+API       x-mcp-remote-auth: Bearer gck-local-mcp-inspector-api-token
+          (or the apiToken you passed with --set)

@@ -148,6 +148,21 @@ Any scraper in the cluster reaches it at `kube-state-metrics.observability.svc.c
 
 > For CPU and memory usage, scrape the kubelet's `/metrics/resource` and `/metrics/cadvisor` endpoints alongside it.
 
+## Inspecting a stack's MCP servers
+
+The `modelcontextprotocol/inspector/base` context deploys the [MCP Inspector](https://github.com/modelcontextprotocol/inspector) with an empty server list and no cluster of its own. Composed onto a product context, it runs in the same cluster as the MCP servers it inspects:
+
+```bash
+gck create \
+  --from gravitee-io/apim \
+  --from modelcontextprotocol/inspector/base \
+  --enable-route
+```
+
+With `--enable-route`, the inspector is served at `http://mcp-inspector.gck.local`. Add servers from its UI by Service name or by the stack's `*.gck.local` hostnames, which resolve inside the cluster too (see [In-cluster DNS resolution]({{< ref "/docs/guides/networking#in-cluster-dns-resolution" >}})).
+
+> The inspector checks the `Host` of every request. `--enable-route` adds its hostnames to the names it accepts; without the flag it answers `localhost` and IP addresses only, with 403 to any other name.
+
 ## Abstract contexts
 
 When several variants share a common foundation, extract the shared parts into an **abstract** context. Mark it with `abstract: true` -- it can't be deployed on its own, only composed into concrete contexts:
