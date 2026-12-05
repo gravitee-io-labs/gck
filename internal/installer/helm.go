@@ -103,15 +103,16 @@ func (h *HelmInstaller) Install(ctx context.Context, comp config.Component, dir 
 	os.Setenv("HELM_REPOSITORY_CONFIG", helmRepoConfig)
 	os.Setenv("HELM_CONFIG_HOME", filepath.Join(h.home, "helm"))
 
-	settings := cli.New()
-	settings.RepositoryConfig = helmRepoConfig
-	settings.RepositoryCache = helmRepoCache
-
 	namespace := comp.Namespace
 	if namespace == "" {
 		namespace = "default"
 	}
-	settings.SetNamespace(namespace)
+	settings, err := helmSettings(opts.KubeContext, namespace)
+	if err != nil {
+		return fmt.Errorf("kube config: %w", err)
+	}
+	settings.RepositoryConfig = helmRepoConfig
+	settings.RepositoryCache = helmRepoCache
 
 	actionConfig := new(action.Configuration)
 	if err := actionConfig.Init(settings.RESTClientGetter(), namespace, os.Getenv("HELM_DRIVER"), func(_ string, _ ...interface{}) {}); err != nil {

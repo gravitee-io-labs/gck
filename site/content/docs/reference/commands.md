@@ -186,7 +186,7 @@ The patch above keeps `--use-mongodb`, `--disable-analytics`, `imagePrefix`, and
 ### How it works
 
 1. **Inherit + resolve context** -- gck reads the saved state for the target cluster and reuses the create-time `from`, `--registry`, context flags and `--set` overrides (patch-time inputs win), then resolves the registry context exactly as `gck create` does.
-2. **Verify cluster** -- gck checks that the target Kind cluster is running.
+2. **Verify cluster** -- gck checks that the target Kind cluster is running. Every install, diff and readiness check goes through that cluster's `kind-<name>` kubeconfig context, whatever the kubeconfig's `current-context` is.
 3. **Load patch file** (when provided) -- the patch file is loaded (same format as `gck.yaml`).
 4. **Merge** -- patch components (if any) are merged on top of the resolved context using the standard [merge rules]({{< ref "/docs/guides/composing-contexts#merge-rules" >}}).
 5. **Upgrade** -- when a patch file is given, only components named in it are upgraded. When using `--set` alone, all components are upgraded.
@@ -323,7 +323,7 @@ gck patch upgrade.yaml
 
 | Flag | Description |
 |------|-------------|
-| `--name <cluster>` | Name of the cluster to patch. Defaults to `kind.name` from the resolved config. |
+| `--name <cluster>` | Name of the cluster to patch. Defaults to `kind.name` from the resolved config. gck talks to it through its `kind-<cluster>` kubeconfig context, not the current one. |
 | `--set <key=value>` | Override a template variable. Repeatable. When used without a patch file, all components are upgraded. |
 | `--dry-run` | Preview changes without applying. Uses server-side dry-run for both Helm and Kubernetes resources. |
 | `--skip-preload` | Skip image preloading even when `images.preload` is configured. |

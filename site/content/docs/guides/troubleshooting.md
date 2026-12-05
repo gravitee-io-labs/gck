@@ -178,3 +178,15 @@ Then clean up stale PID files:
 ```bash
 rm -f ~/.gck/pids/dns.pid ~/.gck/pids/cpk.pid
 ```
+
+## `context "kind-<name>" does not exist`
+
+**Symptom:** `gck patch` or `gck create` stops before installing anything with `kube config: context "kind-<name>" does not exist`.
+
+**Cause:** gck reaches a cluster only through the `kind-<name>` context in your kubeconfig (`KUBECONFIG`, or `~/.kube/config`), never through the kubeconfig's current context. That entry is missing: it was deleted, or `KUBECONFIG` points at another file than the one Kind wrote to when the cluster was created.
+
+**Fix:** Write the context back from the running cluster:
+
+```bash
+kind export kubeconfig --name <name>
+```
