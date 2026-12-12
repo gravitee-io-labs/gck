@@ -96,6 +96,14 @@ features:
 
 Or let gck auto-enable it by removing the explicit `lb` block entirely.
 
+## Gateway answers 503 `upstream connect error or disconnect/reset before headers`
+
+**Symptom:** A request through a Gateway hostname intermittently fails with a 503 whose body ends in `reset reason: connection termination`, and the backend has no trace of the request.
+
+**Cause:** The Gateway proxy reused a pooled connection at the moment the backend closed it. The proxy closes idle backend connections after 4 s, so this happens with a backend that closes them sooner, or that drops connections while it restarts. The proxy retries `GET`, `HEAD` and `OPTIONS` requests twice in that case, so the failures you still see are other methods, or requests that failed three times in a row.
+
+**Fix:** Set the backend's keep-alive (idle) timeout above 4 s. See [Architecture]({{< ref "/docs/reference/architecture" >}}) for what the Gateway proxy does with backend connections.
+
 ## Component not ready (timeout)
 
 **Symptom:** `gck create` hangs and eventually fails with "timeout waiting for X to be ready."

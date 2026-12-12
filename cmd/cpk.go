@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"syscall"
 
+	"github.com/gravitee-io-labs/gck/internal/gatewayproxy"
 	"github.com/spf13/cobra"
 	"sigs.k8s.io/cloud-provider-kind/pkg/config"
 	"sigs.k8s.io/cloud-provider-kind/pkg/controller"
@@ -70,6 +71,8 @@ func applyCPKConfig(enableGateway bool) {
 
 func runCPKServe(_ *cobra.Command, _ []string) error {
 	applyCPKConfig(enableGateway)
+	// Before the controller starts its xDS server: see gatewayproxy.Register.
+	gatewayproxy.Register()
 
 	option, err := cluster.DetectNodeProvider()
 	if err != nil {
