@@ -240,6 +240,8 @@ components:
 
 If a component name matches one from the context, your values are merged on top. If there's no match, the component is added as a new deployment.
 
+Your components install on top of a context, so the config needs a `from` (or `--from` on the command line). Without one, `gck create` refuses them rather than create a cluster that leaves them out.
+
 ### Using value files
 
 For large overrides, you can use `valueFiles` instead of (or alongside) inline `values`. Paths are resolved relative to the `gck.yaml` directory:

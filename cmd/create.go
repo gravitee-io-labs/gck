@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -91,6 +92,33 @@ func mergeResolvedIntoConfig(c *config.Config, resolved *config.ResolvedContext)
 	c.Features = config.MergeFeatures(c.Features, resolved.Features)
 }
 
+// mergeConfigComponents folds the components and Helm repos of gck.yaml into
+// the resolved context, then checks the local inputs they read.
+//
+// Without a context, create builds a bare cluster and installs nothing, so
+// components declared in gck.yaml are refused rather than silently dropped.
+func mergeConfigComponents(c *config.Config, resolved *config.ResolvedContext) error {
+	if resolved == nil {
+		if len(c.Components) == 0 {
+			return nil
+		}
+		names := make([]string, len(c.Components))
+		for i, comp := range c.Components {
+			names[i] = comp.Name
+		}
+		slices.Sort(names)
+		return fmt.Errorf("components (%s) need a context: set from in gck.yaml or pass --from", strings.Join(names, ", "))
+	}
+
+	registry.MergeComponents(resolved, c.Components, c.Dir)
+	resolved.Repos = registry.MergeRepos(resolved.Repos, c.Helm.Repos)
+
+	// Local files and env vars behind secrets and config maps are read only
+	// when their component installs; check them now so a missing one fails
+	// before the cluster exists rather than halfway through the install.
+	return installer.PreflightLocalResources(resolved.Components)
+}
+
 // createCluster runs the full cluster creation flow: preload, mirrors,
 // Kind cluster, component install, DNS, and state saving. It is called
 // by both `gck create` and `gck build --create`.
@@ -110,13 +138,7 @@ func createCluster(resolved *config.ResolvedContext, activeFlags []string) error
 		logger.Warn("%s", w)
 	}
 
-	registry.MergeComponents(resolved, cfg.Components, cfg.Dir)
-	resolved.Repos = registry.MergeRepos(resolved.Repos, cfg.Helm.Repos)
-
-	// Local files and env vars behind secrets and config maps are read only
-	// when their component installs; check them now so a missing one fails
-	// before the cluster exists rather than halfway through the install.
-	if err := installer.PreflightLocalResources(resolved.Components); err != nil {
+	if err := mergeConfigComponents(cfg, resolved); err != nil {
 		return err
 	}
 
