@@ -14,7 +14,7 @@ Create a Kind cluster and deploy the components defined by your context.
 gck create
 ```
 
-gck resolves the config chain (user-level `$GCK_HOME/gck.yaml` merged with your project `gck.yaml`), fetches contexts from the registry, creates the Kind cluster, and installs components in dependency order. If no registry or context is configured, only the bare cluster is created.
+gck resolves the config chain (user-level `$GCK_HOME/gck.yaml` merged with your project `gck.yaml`), fetches contexts from the registry, creates the Kind cluster, and installs components in dependency order. If no registry or context is configured, only the bare cluster is created; components declared in `gck.yaml` then stop the command before the cluster exists, since they install on top of a context.
 
 When features like load balancers, Gateway API, or DNS are enabled, gck sets them up automatically after the cluster is ready.
 

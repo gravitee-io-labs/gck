@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/gravitee-io-labs/gck/internal/config"
@@ -328,5 +329,61 @@ func TestMergeResolvedIntoConfig_NilResolved(t *testing.T) {
 
 	if c.Features.DNS == nil || !c.Features.DNS.Enabled {
 		t.Error("nil resolved context must leave config untouched")
+	}
+}
+
+func TestCreateCluster_ComponentsWithoutContext(t *testing.T) {
+	oldCfg, oldHome := cfg, gckHome
+	t.Cleanup(func() { cfg, gckHome = oldCfg, oldHome })
+	gckHome = t.TempDir()
+	cfg = &config.Config{
+		Kind: config.KindConfig{Name: "no-context"},
+		Features: config.FeaturesConfig{
+			Gateway: &config.GatewayConfig{Enabled: true},
+		},
+		Components: []config.Component{{
+			Name: "echo",
+			Type: "k8s",
+			K8s: &config.K8sSpec{Manifests: []map[string]interface{}{
+				{"apiVersion": "v1", "kind": "ConfigMap", "metadata": map[string]interface{}{"name": "echo"}},
+			}},
+		}},
+	}
+
+	err := createCluster(nil, nil)
+
+	if err == nil || !strings.Contains(err.Error(), "echo") || !strings.Contains(err.Error(), "--from") {
+		t.Fatalf("expected an error naming the component and --from, got %v", err)
+	}
+}
+
+func TestMergeConfigComponents_NilResolvedWithoutComponents(t *testing.T) {
+	c := &config.Config{
+		Helm: config.HelmConfig{Repos: []config.Repo{{Name: "charts", URL: "https://charts.example.com"}}},
+	}
+
+	if err := mergeConfigComponents(c, nil); err != nil {
+		t.Fatalf("a config without context or components must create a bare cluster, got %v", err)
+	}
+}
+
+func TestMergeConfigComponents_AddsToResolvedContext(t *testing.T) {
+	c := &config.Config{
+		Helm:       config.HelmConfig{Repos: []config.Repo{{Name: "charts", URL: "https://charts.example.com"}}},
+		Components: []config.Component{{Name: "extra", Type: "k8s", K8s: &config.K8sSpec{}}},
+	}
+	resolved := &config.ResolvedContext{
+		Components: []config.Component{{Name: "base", Type: "k8s", K8s: &config.K8sSpec{}}},
+	}
+
+	if err := mergeConfigComponents(c, resolved); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(resolved.Components) != 2 || resolved.Components[1].Name != "extra" {
+		t.Errorf("expected the config component appended to the context's, got %+v", resolved.Components)
+	}
+	if len(resolved.Repos) != 1 || resolved.Repos[0].Name != "charts" {
+		t.Errorf("expected the config repo merged into the context, got %+v", resolved.Repos)
 	}
 }
