@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/gravitee-io-labs/gck/compare/v1.7.1...v1.7.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* install into the target cluster, not the current kube context ([b46b16e](https://github.com/gravitee-io-labs/gck/commit/b46b16e6b9c5cf73f06959bbf64fdfe226276914))
+
 ## [1.7.1](https://github.com/gravitee-io-labs/gck/compare/v1.7.0...v1.7.1) (2026-12-12)
 
 
