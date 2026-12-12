@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.1](https://github.com/gravitee-io-labs/gck/compare/v1.7.0...v1.7.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* close idle gateway upstream connections before backends do ([cb14b06](https://github.com/gravitee-io-labs/gck/commit/cb14b06a1bbfc8a7c2c66833be15652b48925f96))
+* stop gck create from panicking when no context is configured ([18d7b0e](https://github.com/gravitee-io-labs/gck/commit/18d7b0e47dc43a754717a87630d7bebd2bbe52ea))
+
 ## [1.7.0](https://github.com/gravitee-io-labs/gck/compare/v1.6.0...v1.7.0) (2026-12-04)
 
 
